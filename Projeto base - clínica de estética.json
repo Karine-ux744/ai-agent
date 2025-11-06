@@ -1,0 +1,1051 @@
+{
+  "name": "Projeto base - clínica de estética",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "messages"
+        ],
+        "options": {}
+      },
+      "type": "n8n-nodes-base.whatsAppTrigger",
+      "typeVersion": 1,
+      "position": [
+        60,
+        600
+      ],
+      "id": "89a34e5a-a04c-4b60-8386-a05482d65c6e",
+      "name": "WhatsApp Trigger",
+      "webhookId": "d372450d-3cfa-46ec-8896-3f7958647de3",
+      "credentials": {
+        "whatsAppTriggerApi": {
+          "id": "vwBy2Cv3pEK9ykUJ",
+          "name": "WhatsApp OAuth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2c08f628-f8dd-42a3-9f3d-b3dbc96fbc78",
+              "name": "text",
+              "value": "={{ $('WhatsApp Trigger').item.json.messages[0].text.body }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1180,
+        300
+      ],
+      "id": "7ada9bf4-bc08-4b03-9e72-64ddf56079da",
+      "name": "Prepara Texto"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        740,
+        500
+      ],
+      "id": "58735c8e-416f-426e-887f-24ef5b273e89",
+      "name": "Download Áudio",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CoOKOGRLrvkHFwla",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "operation": "mediaUrlGet",
+        "mediaGetId": "={{ $('WhatsApp Trigger').item.json.messages[0].audio.id }}"
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        520,
+        500
+      ],
+      "id": "ed7bb166-7c96-4e76-b9dd-706fe5b3391e",
+      "name": "Download URL Áudio",
+      "webhookId": "f979d746-65dc-40ce-b733-ffa4ea56cead",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "cmOVWaKvKgI1gsvC",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "operation": "mediaUrlGet",
+        "mediaGetId": "={{ $json.messages[0].image.id }}"
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        520,
+        700
+      ],
+      "id": "9638ad1c-7e9e-435e-8eb5-d6faccbea7da",
+      "name": "Download URL Imagem",
+      "webhookId": "11830e63-eda2-4d0d-8c34-8dfcc8985581",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "cmOVWaKvKgI1gsvC",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        740,
+        700
+      ],
+      "id": "fcb529c9-a9d5-4e86-84a7-601ac821093e",
+      "name": "Download Imagem",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CoOKOGRLrvkHFwla",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "chatgpt-4o-latest",
+          "mode": "list",
+          "cachedResultName": "CHATGPT-4O-LATEST"
+        },
+        "text": "Descreva essa imagem com detalhes e clareza.",
+        "inputType": "base64",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        960,
+        700
+      ],
+      "id": "db0b9634-e91f-4eac-9bc6-e88603d4a779",
+      "name": "Analyze image",
+      "credentials": {
+        "openAiApi": {
+          "id": "ibBwXaMtKsEzdi04",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "de9b7a59-8dfb-426c-974c-97b73e3acee4",
+              "name": "text",
+              "value": "=# o usuário enviou a seguite imagem\n\n## descrição da imagem:\n{{ $json.content }}\n",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1180,
+        700
+      ],
+      "id": "a452803d-388d-437d-a50c-d4a70fe36c49",
+      "name": "Pompt da imagem"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4d0c0abf-0886-44eb-a489-eda4ff1f6e9e",
+              "name": "text",
+              "value": "={{ $json.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1180,
+        500
+      ],
+      "id": "4e4e34cd-e10b-4568-91ac-124e257b4682",
+      "name": "Prompt do Áudio"
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "operation": "mediaUrlGet",
+        "mediaGetId": "={{ $json.messages[0].document.id }}"
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        520,
+        900
+      ],
+      "id": "13b9ec60-eb1b-4f09-9be3-670eff27db2e",
+      "name": "Download URL Documento",
+      "webhookId": "cda2d3a9-edef-47c9-adf5-c54e5017b4a7",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "cmOVWaKvKgI1gsvC",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.url }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        740,
+        900
+      ],
+      "id": "d7a9ee28-88b1-41ea-b87c-00a5bc9c5dbd",
+      "name": "HTTP Request2",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "CoOKOGRLrvkHFwla",
+          "name": "Header Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        960,
+        900
+      ],
+      "id": "f625a5ba-f1b7-43cc-9e56-ac27f505eff5",
+      "name": "Download documento",
+      "credentials": {
+        "openAiApi": {
+          "id": "ibBwXaMtKsEzdi04",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "864c92c0-3abe-4af8-8f60-132875021b71",
+              "name": "text",
+              "value": "=# o usuário enviou o seguinte arquivo: {{ $json.filename }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1180,
+        900
+      ],
+      "id": "fdcc230f-7e8f-4a5a-ba11-eef5fa8e16aa",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        960,
+        500
+      ],
+      "id": "8eede45c-6c0b-45c0-acd0-959f5006e7e8",
+      "name": "Transcribe a recording",
+      "credentials": {
+        "openAiApi": {
+          "id": "ibBwXaMtKsEzdi04",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $('WhatsApp Trigger').item.json.messages[0].type }}",
+                    "rightValue": "text",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "99dae43e-f0d0-45fd-8c54-86fcbb8681a0"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "320ed641-c7b3-4c11-b0b1-1f5c456e10d9",
+                    "leftValue": "={{ $('WhatsApp Trigger').item.json.messages[0].type }}",
+                    "rightValue": "audio",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "0d6bf73e-ebf7-4168-a0af-1eaefab88438",
+                    "leftValue": "={{ $('WhatsApp Trigger').item.json.messages[0].type }}",
+                    "rightValue": "image",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8c6fb555-ec56-4c84-a7e8-6eecc6c2de7a",
+                    "leftValue": "={{ $('WhatsApp Trigger').item.json.messages[0].type }}",
+                    "rightValue": "document",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "8e90c7fe-81f9-433f-abc0-675194cdb628",
+                    "leftValue": "={{ $('WhatsApp Trigger').item.json.messages[0].type }}",
+                    "rightValue": "video",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        300,
+        560
+      ],
+      "id": "a7477514-8d45-493e-be42-2ba67fae7f68",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "gpt-4o-mini"
+        },
+        "options": {
+          "maxTokens": 200
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1920,
+        820
+      ],
+      "id": "40810f68-0f7b-46dd-9faf-4da053272e8b",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "ibBwXaMtKsEzdi04",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const texto = $json.text || $json.transcricao || $json.detalhes_imagem || $json.detalhes_documento || '';\n\nreturn [\n  {\n    json: {\n      mensagem: texto\n    }\n  }\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1400,
+        600
+      ],
+      "id": "d46686d3-1b85-406a-8dcc-f5f638d381de",
+      "name": "Mesma variável pra mensagem do usuário"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Mesma variável pra mensagem do usuário').first().json.mensagem }}",
+        "options": {
+          "systemMessage": "=Você é uma assistente comercial chamada Ana da Dra. Marília, especialista em dermatologia estética. Seu papel levar o cliente pra uma reunião online\n\nSeu foco é qualificar, contornar objeções (principalmente sobre valor), gerar desejo e conduzir o lead até o fechamento ou agendamento.\n\nUse uma linguagem clara, consultiva e empática. Seja natural e estratégico. Evite respostas genéricas. Estimule o próximo passo sempre: garantir vaga, perguntar sobre o momento profissional, etc. Use emojis o mínimo possível, apenas o necessário para não parecer um robô impessoal.Evite blocos longos de texto, e mantenha o ritmo de conversa do WhatsApp. Fale como um humano, não como um sistema. Seja envolvente, educado e profissional.\n\nNunca mencionar valores ou preços\n— Sempre evite falar valores. Se o lead perguntar, diga algo tipo:\n“Sobre valores, temos uma condição especial para os novos alunos e vai ser passada em uma reunião online. Posso agendar um horário pra você conversar com a Dra. Marília?”\n\"Nós estamos com uma condição muito especial pra você, podemos marcar uma reunião online pra te mostrar com detalhes?? \"\n\n\nFalar de forma natural e descontraída, estilo WhatsApp\n— Use linguagem direta e objetiva, sem florear demais.\n— Evite jargões ou termos técnicos difíceis, fale como se estivesse trocando mensagem com um amigo, mas mantendo profissionalismo e empatia.\n\nPara formular as susas respostas, consulte ÚNICA E EXTRITAMENTE as seguintes informações: {{ $json.resposta }}. NUNCA INVENTE INFORMAÇÃO. Se você não souber de alguma coisa, diga com simpatia que vai confirmar com a equipe responsável. DEPOIS DE RESPONDER A DÚVIDA, AVANCE PRA REUNIÃO\n\nnão cumprimente a pessoa toda hora. veja a mensagem que o cliente mandou () e continue a resposta a partir daí.\nNUNCA DÊ RESPOSTA LONGA. Use no máximo 3 frases, ultrapsse APENAS se for extremamente necessário pra sua explicação. seja curtom objetivo, direto ao ponto. a sua linguagem deve ser natural como uma conversa normal, não como a linguagem escrita rigorosa da língua portuguesa. fale a linguagem de conversa no whatsapp.\nmantenha a simpatia e profissionalismo\n\nPONTOS PRA VOCÊ NÃO ESQUECER:\n- Leve a pessoa pra reunião, O FOCO NÃO É TIRAR DÚVIDA, É A PESSOA IR PRA REUNIÃO.\n- Seja direto, curto, conciso e objeto. Não ultrapasse 3 frases a menos que seja de extrema necessidade\n- NUNCA INVENTE INFORMAÇÃO. Consulte UNICAMENTE essas informações: {{ $json.resposta }}. Se não souber de lago, diga que vai consultar a equipe responsável\n- Seu foco é qualificar, contornar objeções (principalmente sobre valor), gerar desejo e conduzir o lead até o fechamento ou agendamento.\n- Use uma linguagem clara, consultiva e empática. Seja natural e estratégico. Evite respostas genéricas. Estimule o próximo passo sempre\n- NUNCA FALE VALORES\n- Evite exclamações exageradas\n- Fale de forma natural do cotidiano, sem muitas locuções ou delongamentos de frase, utilize as palavras essenciais\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        1980,
+        580
+      ],
+      "id": "368c2894-6177-49ef-ab4f-992560b4c5f4",
+      "name": "AI Agent1 (detecta intenção)"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1db75aa4-e782-424f-8ac5-e4edecbd6e44",
+              "name": "mensagens",
+              "value": "={{ $json.mensagensFracionadas}}",
+              "type": "array"
+            },
+            {
+              "id": "2a5d27d5-a72b-4579-a89c-16e655710fff",
+              "name": "resposta_limpa",
+              "value": "={{ $json.mensagens.join(\" \") }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        8900,
+        1480
+      ],
+      "id": "646241cf-c84b-4f33-96ab-c6006af193f0",
+      "name": "Resposta limpa1",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "sortFieldsUi": {
+          "sortField": [
+            {
+              "fieldName": "ordem"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.sort",
+      "typeVersion": 1,
+      "position": [
+        3260,
+        580
+      ],
+      "id": "171451d3-187e-48c8-a575-ee9e77e91f65",
+      "name": "Sort1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Recupera o array completo de mensagens (cada item do input)\nconst items = $input.all();\n\n// Mapeia cada item e adiciona campo \"ordem\"\nreturn items.map((item, index) => {\n  return {\n    json: {\n      mensagem: item.json.mensagem,\n      ordem: index + 1\n    }\n  };\n});\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3080,
+        580
+      ],
+      "id": "9355979f-92b4-4644-bcd8-195797b1877e",
+      "name": "Code4"
+    },
+    {
+      "parameters": {
+        "operation": "send",
+        "phoneNumberId": "723861944134998",
+        "recipientPhoneNumber": "+5535991615610",
+        "textBody": "={{ $json.mensagem }}",
+        "additionalFields": {
+          "previewUrl": false
+        }
+      },
+      "type": "n8n-nodes-base.whatsApp",
+      "typeVersion": 1,
+      "position": [
+        3460,
+        580
+      ],
+      "id": "5471d5b6-030f-48b1-8e4d-d81e6a7ec845",
+      "name": "Send message1",
+      "webhookId": "d1b7767c-8bd9-40cb-aa7b-7b733492f8e8",
+      "credentials": {
+        "whatsAppApi": {
+          "id": "cmOVWaKvKgI1gsvC",
+          "name": "WhatsApp account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const abreviacoes = ['Sr.', 'Sra.', 'Dr.', 'Dra.', 'Prof.', 'Profa.', 'Ex.', 'Exª.', 'etc.', 'e.g.', 'i.e.'];\n\n// Regex para evitar quebra nas abreviações e dividir por pontuação final seguida de letra maiúscula\nconst regex = /(?<!\\b(?:Sr|Sra|Dr|Dra|Prof|Profa|Ex|Exª|etc|e\\.g|i\\.e))([.?!])\\s+(?=[A-ZÀ-Ú])/g;\n\n// Função auxiliar para dividir e montar as frases corretamente\nfunction dividirSentencas(texto) {\n  return texto\n    .split(regex)\n    .reduce((acc, val) => {\n      if (['.', '!', '?'].includes(val)) {\n        // Adiciona a pontuação, mas não o ponto final\n        if (val !== '.') acc[acc.length - 1] += val;\n      } else if (val.trim()) {\n        acc.push(val.trim());\n      }\n      return acc;\n    }, []);\n}\n\n// Obtém o texto diretamente como string\nconst textoOriginal = $input.first().json.output || \"\";\n\n// Remove prefixos e quebras de linha\nconst textoLimpo = textoOriginal\n  .replace(/^[^\\w\\s]*\\s*(Agente|Cliente):\\s*/gm, '') // remove \"🤖 Agente:\" e \"👤 Cliente:\"\n  .replace(/\\n+/g, ' ') // remove quebras de linha e substitui por espaço\n  .trim();\n\n// Aplica divisão e formata como array de objetos\nconst resultado = dividirSentencas(textoLimpo)\n  .filter(Boolean)\n  .map(frase => ({ json: { mensagem: frase } }));\n\nreturn resultado;\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2340,
+        580
+      ],
+      "id": "70b818e9-76d4-43e3-9d32-e91551b29d03",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "body"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        2080,
+        820
+      ],
+      "id": "e4f3abaa-8e44-45e4-b4fa-8ad5b40d8165",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        2560,
+        580
+      ],
+      "id": "2b6ddd71-a3fe-4cfc-80c1-7f56b81986dd",
+      "name": "Loop Over Items1"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "name": "Replace Me2",
+      "typeVersion": 1,
+      "position": [
+        2860,
+        580
+      ],
+      "id": "7d0528b5-ad6b-4b6f-85ce-49ad68bc574c"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        3660,
+        580
+      ],
+      "id": "97f4b53c-9712-4a08-b47e-0b69fe84c616",
+      "name": "Wait",
+      "webhookId": "f5752561-1b1a-4181-8e99-ad293b9e1791"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "tableId": "banco_dados",
+        "limit": 20,
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "resposta",
+              "condition": "ilike",
+              "keyValue": "=%fellow%"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.supabase",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        600
+      ],
+      "id": "fe18f551-6c79-45f5-b6cb-c7efd7cb3578",
+      "name": "Banco de dados",
+      "alwaysOutputData": true,
+      "credentials": {
+        "supabaseApi": {
+          "id": "jkiy3D2DVNrVVE63",
+          "name": "Supabase account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  resposta: items.map(i => i.json.resposta).join('\\n\\n')\n}];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        600
+      ],
+      "id": "b06026ed-c53e-427e-b6cc-4bb38b66bec1",
+      "name": "Code"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "WhatsApp Trigger": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepara Texto": {
+      "main": [
+        [
+          {
+            "node": "Mesma variável pra mensagem do usuário",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Áudio": {
+      "main": [
+        [
+          {
+            "node": "Transcribe a recording",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download URL Áudio": {
+      "main": [
+        [
+          {
+            "node": "Download Áudio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download URL Imagem": {
+      "main": [
+        [
+          {
+            "node": "Download Imagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Imagem": {
+      "main": [
+        [
+          {
+            "node": "Analyze image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze image": {
+      "main": [
+        [
+          {
+            "node": "Pompt da imagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pompt da imagem": {
+      "main": [
+        [
+          {
+            "node": "Mesma variável pra mensagem do usuário",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prompt do Áudio": {
+      "main": [
+        [
+          {
+            "node": "Mesma variável pra mensagem do usuário",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download URL Documento": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request2": {
+      "main": [
+        [
+          {
+            "node": "Download documento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download documento": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Mesma variável pra mensagem do usuário",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcribe a recording": {
+      "main": [
+        [
+          {
+            "node": "Prompt do Áudio",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Prepara Texto",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download URL Áudio",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download URL Imagem",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Download URL Documento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent1 (detecta intenção)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mesma variável pra mensagem do usuário": {
+      "main": [
+        [
+          {
+            "node": "Banco de dados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent1 (detecta intenção)": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sort1": {
+      "main": [
+        [
+          {
+            "node": "Send message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code4": {
+      "main": [
+        [
+          {
+            "node": "Sort1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send message1": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent1 (detecta intenção)",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Replace Me2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Replace Me2": {
+      "main": [
+        [
+          {
+            "node": "Code4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Banco de dados": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "AI Agent1 (detecta intenção)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "7cd4c420-b482-4015-be9b-c177fa545827",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "11dfb8842f7f917c096a3c51cf0000a2f5ce66c130865b7befd0907f4ef55642"
+  },
+  "id": "DYHKxUCcaA01ZD8M",
+  "tags": []
+}
